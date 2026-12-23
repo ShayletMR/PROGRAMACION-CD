@@ -465,6 +465,221 @@ document.getElementById("agNext").onclick = function(){ estado.agMes.setMonth(es
   else render();
 })();
 </script>
+  <!-- ===== CONTENEDORES CTN · pegar antes de </body> ===== -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+#ctnFab{position:fixed;right:16px;bottom:16px;z-index:9998;background:#0b5cad;color:#fff;border:0;border-radius:14px;padding:14px 18px;font:600 15px system-ui;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+#ctnWrap{position:fixed;inset:0;z-index:9999;background:#f4f6f9;display:none;flex-direction:column;font:14px system-ui;color:#1b2430}
+#ctnWrap.on{display:flex}
+#ctnHead{background:#0b5cad;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+#ctnHead h2{margin:0;font-size:17px;flex:1}
+#ctnHead button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;padding:9px 14px;font:600 14px system-ui;cursor:pointer}
+#ctnTabs{display:flex;gap:6px;padding:10px 16px;background:#fff;border-bottom:1px solid #dde3ea}
+#ctnTabs button{border:1px solid #c9d3de;background:#fff;border-radius:10px;padding:9px 14px;font:600 14px system-ui;cursor:pointer}
+#ctnTabs button.on{background:#0b5cad;color:#fff;border-color:#0b5cad}
+#ctnBody{flex:1;overflow:auto;padding:14px 16px 90px}
+.ctnGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.ctnRef{background:#fff;border:1px solid #dde3ea;border-radius:14px;padding:12px;margin-bottom:12px}
+.ctnRef h3{margin:0 0 4px;font-size:16px}
+.ctnRef .meta{color:#5b6b7c;font-size:12.5px;margin-bottom:8px}
+.ctnChips{display:flex;flex-wrap:wrap;gap:8px}
+.ctnChip{border:1px solid #c9d3de;border-radius:10px;padding:8px 12px;font:700 14px system-ui;cursor:pointer;background:#fff;min-width:56px;text-align:center}
+.ctnChip.on{background:#1e8e3e;color:#fff;border-color:#1e8e3e}
+.ctnAereo{background:#c0392b;color:#fff;border-radius:8px;padding:2px 8px;font-size:11.5px;font-weight:700}
+.ctnTot{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.ctnTot div{background:#fff;border:1px solid #dde3ea;border-radius:12px;padding:10px 14px;min-width:120px}
+.ctnTot b{display:block;font-size:22px;color:#0b5cad}
+.ctnTot span{font-size:12px;color:#5b6b7c}
+.ctnPanel{position:fixed;inset:0;z-index:10000;background:rgba(10,20,30,.55);display:none;align-items:flex-end}
+.ctnPanel.on{display:flex}
+.ctnPanel .box{background:#fff;width:100%;max-height:86vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
+.ctnPanel table{width:100%;border-collapse:collapse;font-size:13px}
+.ctnPanel th,.ctnPanel td{border-bottom:1px solid #e6ebf1;padding:7px 6px;text-align:left}
+.ctnPanel th{color:#5b6b7c;font-weight:600}
+.ctnBtn{border:0;border-radius:10px;padding:11px 16px;font:600 14px system-ui;cursor:pointer;background:#0b5cad;color:#fff}
+.ctnBtn.gh{background:#fff;color:#1b2430;border:1px solid #c9d3de}
+.ctnMsg{background:#fff;border:1px solid #dde3ea;border-radius:12px;padding:14px;margin-bottom:12px}
+</style>
+
+<button id="ctnFab">Contenedores CTN</button>
+<div id="ctnWrap">
+  <div id="ctnHead"><h2>Contenedores · nivel CTN</h2><button id="ctnX">Cerrar</button></div>
+  <div id="ctnTabs">
+    <button data-t="lista" class="on">Lista</button>
+    <button data-t="agenda">Agenda</button>
+    <button data-t="cargar">Cargar archivo</button>
+  </div>
+  <div id="ctnBody"></div>
+</div>
+<div class="ctnPanel" id="ctnPanel"><div class="box" id="ctnPanelBox"></div></div>
+
+<script>
+(function(){
+  var LS='ctn_prog_v1', LM='ctn_model_v1';
+  var S={refs:[],porRef:{},furgones:[],tab:'lista',q:'',prog:new Set(),rows:0};
+  try{ (JSON.parse(localStorage.getItem(LS)||'[]')||[]).forEach(function(k){S.prog.add(k);}); }catch(e){}
+  function saveProg(){ try{ localStorage.setItem(LS, JSON.stringify([].concat(Array.from(S.prog)))); }catch(e){} }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function n(v){ var x=Number(String(v==null?'':v).replace(/[^\d.-]/g,'')); return isFinite(x)?x:0; }
+  function esAereo(ref){ return /^\d{3}[A-Z]{2}$/.test(ref); }
+  function pick(o,trozos){
+    var keys=Object.keys(o);
+    for(var i=0;i<trozos.length;i++){
+      var t=trozos[i].toUpperCase();
+      for(var j=0;j<keys.length;j++){ if(keys[j].toUpperCase().indexOf(t)>=0) return o[keys[j]]; }
+    }
+    return '';
+  }
+  function parseExcel(buf){
+    var wb=XLSX.read(buf,{type:'array'});
+    var ws=wb.Sheets[wb.SheetNames[0]];
+    var aoa=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+    var hi=-1;
+    for(var i=0;i<Math.min(aoa.length,20);i++){
+      var row=aoa[i].map(function(c){return String(c).toUpperCase();});
+      var hasRef=row.some(function(c){return c.indexOf('REF')>=0;});
+      var hasCtn=row.some(function(c){return c.indexOf('CTN')>=0;});
+      if(hasRef&&hasCtn){ hi=i; break; }
+    }
+    if(hi<0) throw new Error('No encontré la fila de encabezados (REF / CTN).');
+    var head=aoa[hi].map(function(c){return String(c).trim();});
+    var rows=[];
+    for(var r=hi+1;r<aoa.length;r++){
+      var o={};
+      for(var j=0;j<head.length;j++){ if(head[j]) o[head[j]]=aoa[r][j]; }
+      if(String(pick(o,['REF'])).trim()) rows.push(o);
+    }
+    return rows;
+  }
+  function build(rows){
+    var map=new Map();
+    rows.forEach(function(r){
+      var ref=String(pick(r,['REF'])).trim().toUpperCase();
+      if(!ref) return;
+      if(!map.has(ref)) map.set(ref,{ref:ref,categoria:pick(r,['CATEGORIA']),proveedor:pick(r,['PROVEEDOR']),operador:pick(r,['OPERADOR']),limite:pick(r,['LIMITE']),estado:pick(r,['ESTADO']),prioridad:n(pick(r,['PRIORIDAD']))||2,aereo:esAereo(ref),ctn:0,furgones:0,unidades:0,valor:0,skus:[]});
+      var g=map.get(ref);
+      var c=n(pick(r,['CTN'])), f=n(pick(r,['FURGON'])), u=n(pick(r,['UNIDADES'])), v=n(pick(r,['S/.']));
+      g.skus.push({sku:String(pick(r,['SKU'])).)
+              g.skus.push({sku:String(pick(r,['SKU'])).trim(),linea:pick(r,['LINEA']),marca:pick(r,['MARCA']),unidades:u,ctn:c,furgones:f,valor:v});
+      g.ctn+=c; g.furgones+=f; g.unidades+=u; g.valor+=v;
+    });
+    var refs=Array.from(map.values()).sort(function(a,b){return a.prioridad-b.prioridad||a.ref.localeCompare(b.ref);});
+    S.refs=refs; S.porRef={};
+    refs.forEach(function(g){S.porRef[g.ref]=g;});
+    S.furgones=refs.filter(function(g){return g.furgones>0;});
+    S.rows=rows.length;
+    Array.from(S.prog).forEach(function(k){
+      var p=k.split('|'), g=S.porRef[p[0]];
+      if(!g||n(p[1])>g.ctn) S.prog.delete(k);
+    });
+    saveProg(); persistModel();
+  }
+  function persistModel(){ try{ localStorage.setItem(LM, JSON.stringify({refs:S.refs,rows:S.rows})); }catch(e){} }
+  function loadModel(){
+    try{
+      var m=JSON.parse(localStorage.getItem(LM)||'null');
+      if(m&&m.refs&&m.refs.length){
+        S.refs=m.refs; S.porRef={};
+        S.refs.forEach(function(g){S.porRef[g.ref]=g;});
+        S.furgones=S.refs.filter(function(g){return g.furgones>0;});
+        S.rows=m.rows||0; return true;
+      }
+    }catch(e){}
+    return false;
+  }
+  function totalCTN(){ return S.refs.reduce(function(s,g){return s+g.ctn;},0); }
+  function progCount(){ return Array.from(S.prog).filter(function(k){var p=k.split('|'),g=S.porRef[p[0]];return g&&n(p[1])<=g.ctn;}).length; }
+  function vLista(){
+    var q=S.q.trim().toUpperCase();
+    var refs=S.refs.filter(function(g){
+      if(!q) return true;
+      if(g.ref.indexOf(q)>=0) return true;
+      return g.skus.some(function(s){return String(s.sku).toUpperCase().indexOf(q)>=0;});
+    });
+    var h='<div class="ctnTot"><div><b>'+totalCTN()+'</b><span>CTN totales</span></div><div><b>'+progCount()+'</b><span>CTN programados</span></div><div><b>'+S.furgones.length+'</b><span>refs con furgón</span></div><div><b>'+S.refs.length+'</b><span>referencias</span></div></div>';
+    h+='<div class="ctnMsg"><input id="ctnQ" placeholder="Buscar referencia o SKU…" value="'+esc(S.q)+'" style="width:100%;padding:11px;border:1px solid #c9d3de;border-radius:10px;font:15px system-ui"></div>';
+    refs.forEach(function(g){
+      if(!g.ctn) return;
+      var chips=[];
+      for(var i=1;i<=g.ctn;i++){
+        var on=S.prog.has(g.ref+'|'+i);
+        chips.push('<div class="ctnChip'+(on?' on':'')+'" data-k="'+esc(g.ref+'|'+i)+'">'+i+'</div>');
+      }
+      h+='<div class="ctnRef"><h3>'+esc(g.ref)+(g.aereo?' <span class="ctnAereo">AÉREO · VALIDAR ÁREA</span>':'')+' <small style="font-weight:400;color:#5b6b7c">· '+g.ctn+' CTN · '+g.unidades.toLocaleString('es-PE')+' und</small></h3>'
+        +'<div class="meta">'+esc(g.categoria)+' · '+esc(g.operador)+' · límite '+esc(g.limite)+' · prioridad '+g.prioridad+' · <a href="#" data-sku="'+esc(g.ref)+'">ver '+g.skus.length+' SKU</a></div>'
+        +'<div class="ctnChips">'+chips.join('')+'</div></div>';
+    });
+    if(S.furgones.length){
+      h+='<h3 style="margin:18px 0 8px">Furgones (carga suelta, no son CTN)</h3><div class="ctnRef">';
+      S.furgones.forEach(function(g){
+        h+='<div style="padding:6px 0;border-bottom:1px solid #eef2f6">'+esc(g.ref)+' · <b>'+g.furgones+'</b> furgón(es) · '+esc(g.operador)+' · límite '+esc(g.limite)+'</div>';
+      });
+      h+='</div>';
+    }
+    return h;
+  }
+  function vAgenda(){
+    var byRef={};
+    Array.from(S.prog).forEach(function(k){
+      var p=k.split('|'), g=S.porRef[p[0]];
+      if(!g||n(p[1])>g.ctn) return;
+      (byRef[p[0]]=byRef[p[0]]||[]).push(n(p[1]));
+    });
+    var keys=Object.keys(byRef);
+    if(!keys.length) return '<div class="ctnMsg">Aún no has programado ningún CTN. Ve a <b>Lista</b> y toca los números de contenedor que van.</div>';
+    var h='<div class="ctnTot"><div><b>'+progCount()+'</b><span>CTN programados</span></div><div><b>'+keys.length+'</b><span>referencias</span></div></div>';
+    keys.forEach(function(ref){
+      var g=S.porRef[ref], nums=byRef[ref].sort(function(a,b){return a-b;});
+      h+='<div class="ctnRef"><h3>'+esc(ref)+' <small style="font-weight:400;color:#5b6b7c">· '+nums.length+' de '+g.ctn+' CTN</small></h3><div class="meta">'+esc(g.operador)+' · límite '+esc(g.limite)+'</div><div class="ctnChips">'+nums.map(function(i){return '<div class="ctnChip on" data-k="'+esc(ref+'|'+i)+'">'+i+'</div>';}).join('')+'</div></div>';
+    });
+    return h;
+  }
+  function vCargar(){
+    return '<div class="ctnMsg"><b>Cargar Excel de prioridades</b><br><small>Sube el .xlsx (hoja con REF., CTN, N° FURGONES, SKU…). Se reemplaza la lista y se conserva lo que ya marcaste.</small><br><br><input type="file" id="ctnFile" accept=".xlsx,.xls"></div>';
+  }
+  function render(){
+    document.getElementById('ctnBody').innerHTML = S.tab==='lista'?vLista():S.tab==='agenda'?vAgenda():vCargar();
+    Array.prototype.forEach.call(document.querySelectorAll('#ctnTabs button'),function(b){ b.classList.toggle('on', b.getAttribute('data-t')===S.tab); });
+    var q=document.getElementById('ctnQ');
+    if(q) q.oninput=function(e){ S.q=e.target.value; var p=e.target.selectionStart; render(); var q2=document.getElementById('ctnQ'); if(q2){ q2.focus(); q2.setSelectionRange(p,p); } };
+    var f=document.getElementById('ctnFile');
+    if(f) f.onchange=function(e){
+      var file=e.target.files[0]; if(!file) return;
+      var fr=new FileReader();
+      fr.onload=function(){ try{ build(parseExcel(fr.result)); S.tab='lista'; render(); }catch(err){ alert('No se pudo leer: '+err.message); } };
+      fr.readAsArrayBuffer(file);
+    };
+  }
+  function openSku(ref){
+    var g=S.porRef[ref]; if(!g) return;
+    var rows=g.skus.map(function(s){
+      return '<tr><td>'+esc(s.sku)+'</td><td>'+esc(s.marca)+'</td><td>'+esc(s.linea)+'</td><td style="text-align:right">'+s.unidades.toLocaleString('es-PE')+'</td><td style="text-align:right">'+s.ctn+'</td><td style="text-align:right">'+s.furgones+'</td></tr>';
+    }).join('');
+    document.getElementById('ctnPanelBox').innerHTML='<h3 style="margin:0 0 4px">'+esc(ref)+'</h3><div style="color:#5b6b7c;font-size:12.5px;margin-bottom:10px">'+esc(g.proveedor)+' · '+g.skus.length+' SKU · '+g.unidades.toLocaleString('es-PE')+' und · S/. '+g.valor.toLocaleString('es-PE',{minimumFractionDigits:2})+'</div><table><tr><th>SKU</th><th>Marca</th><th>Línea</th><th style="text-align:right">Und</th><th style="text-align:right">CTN</th><th style="text-align:right">Furg.</th></tr>'+rows+'</table><div style="margin-top:12px;text-align:right"><button class="ctnBtn gh" id="ctnCloseP">Cerrar</button></div>';
+    document.getElementById('ctnPanel').classList.add('on');
+    document.getElementById('ctnCloseP').onclick=function(){ document.getElementById('ctnPanel').classList.remove('on'); };
+  }
+  document.getElementById('ctnFab').onclick=function(){ document.getElementById('ctnWrap').classList.add('on'); render(); };
+  document.getElementById('ctnX').onclick=function(){ document.getElementById('ctnWrap').classList.remove('on'); };
+  document.getElementById('ctnPanel').onclick=function(e){ if(e.target.id==='ctnPanel') e.target.classList.remove('on'); };
+  Array.prototype.forEach.call(document.querySelectorAll('#ctnTabs button'),function(b){
+    b.onclick=function(){ S.tab=b.getAttribute('data-t'); render(); };
+  });
+  document.getElementById('ctnBody').onclick=function(e){
+    var chip=e.target.closest?e.target.closest('.ctnChip'):null;
+    if(chip){
+      var k=chip.getAttribute('data-k');
+      if(S.prog.has(k)) S.prog.delete(k); else S.prog.add(k);
+      saveProg(); render(); return;
+    }
+    var a=e.target.closest?e.target.closest('a[data-sku]'):null;
+    if(a){ e.preventDefault(); openSku(a.getAttribute('data-sku')); }
+  };
+  loadModel();
+  render();
+})();
+</script>
+
 </body>
 </html>
 
