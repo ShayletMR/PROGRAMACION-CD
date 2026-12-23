@@ -167,7 +167,6 @@ function entrar(email){
 }
 
 document.getElementById("logout").onclick = async () => {
-  await sb.auth.signOut();
   localStorage.removeItem("sesion_mail");
   document.getElementById("app").hidden = true;
   document.getElementById("login").style.display = "block";
@@ -190,5 +189,74 @@ document.querySelectorAll(".nav-btn").forEach(b => {
 const guardada = localStorage.getItem("sesion_mail");
 if (guardada) entrar(guardada);
 </script>
+  <!-- ===== BLOQUE 2: ESTILOS DE CONTENEDORES ===== -->
+<style>
+#page-cont{font-size:15px;color:#1a2027}
+#page-cont .ct-card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:14px}
+#page-cont .ct-big{display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap}
+#page-cont .ct-num{font-size:54px;font-weight:700;line-height:1;color:#0f6b3f}
+#page-cont .ct-num small{font-size:12px;font-weight:500;color:#6b7684;display:block;margin-top:6px;line-height:1.35}
+#page-cont .ct-side{border-left:3px solid #c98a00;padding-left:12px}
+#page-cont .ct-side b{font-size:26px;color:#a06d00;display:block;line-height:1}
+#page-cont .ct-side span{font-size:12px;color:#8b95a1}
+#page-cont .ct-break{display:flex;gap:24px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid #e6eaee}
+#page-cont .ct-grp{min-width:140px;flex:1}
+#page-cont .ct-grp h4{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:#8b95a1;margin-bottom:6px}
+#page-cont .ct-row{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:2px 0}
+#page-cont .ct-row b{font-variant-numeric:tabular-nums}
+#page-cont .ct-tot{float:right;color:#0f6b3f;font-size:12px;font-weight:700}
+#page-cont .ct-bar{height:5px;background:#e6eaee;border-radius:3px;overflow:hidden;margin:1px 0 5px}
+#page-cont .ct-bar i{display:block;height:100%;background:#0f6b3f;border-radius:3px}
+#page-cont .ct-scroll{max-height:132px;overflow-y:auto;padding-right:8px;scrollbar-width:thin}
+#page-cont .ct-scroll::-webkit-scrollbar{width:7px}
+#page-cont .ct-scroll::-webkit-scrollbar-track{background:#eef1f4;border-radius:4px}
+#page-cont .ct-scroll::-webkit-scrollbar-thumb{background:#b9c3cd;border-radius:4px}
+#page-cont .ct-alerta{background:#c0392b;color:#fff;border-radius:10px;padding:13px 16px;margin-bottom:14px;display:none}
+#page-cont .ct-alerta.on{display:block}
+#page-cont .ct-alerta strong{display:block;font-size:16px;letter-spacing:.3px}
+#page-cont .ct-alerta span{font-size:13px;opacity:.92}
+#page-cont .ct-tabs{display:flex;gap:6px;margin-bottom:14px}
+#page-cont .ct-tabs button{flex:1;padding:11px;border:0;border-radius:9px;background:#e6eaee;font-size:14px;font-weight:600;color:#4a5561;cursor:pointer}
+#page-cont .ct-tabs button.on{background:#0f6b3f;color:#fff}
+#page-cont .ct-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+#page-cont .ct-btn{background:#0f6b3f;color:#fff;border:0;border-radius:8px;padding:10px 16px;font-size:13px;font-weight:600;cursor:pointer}
+#page-cont .ct-btn:hover{background:#0a4d2d}
+#page-cont .ct-btn.sec{background:#e6eaee;color:#3d4a56}
+#page-cont .ct-btn.sec:hover{background:#d6dce2}
+#page-cont table{width:100%;border-collapse:collapse;font-size:13px}
+#page-cont th{text-align:left;font-size:10px;text-transform:uppercase;color:#8b95a1;padding:8px 5px;border-bottom:2px solid #e6eaee}
+#page-cont td{padding:9px 5px;border-bottom:1px solid #eef1f4}
+#page-cont .ct-ref{background:none;border:0;padding:0;font:inherit;font-weight:700;color:#0f6b3f;cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+#page-cont .ct-cnt{font-size:10px;background:#eef1f4;color:#5b6672;padding:1px 6px;border-radius:9px;font-weight:600;margin-left:5px;white-space:nowrap}
+#page-cont .ct-tag{display:inline-block;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:600;margin:1px 2px 1px 0}
+#page-cont .t-ok{background:#e3f4ea;color:#0f6b3f}
+#page-cont .t-venc{background:#fbe3e0;color:#b03a2e}
+#page-cont .t-urg{background:#fdf0d8;color:#8a5c00}
+#page-cont .t-norm{background:#eef1f4;color:#5b6672}
+#page-cont .t-listo{background:#e3f4ea;color:#0f6b3f}
+#page-cont .t-pend{background:#fdf0d8;color:#8a5c00}
+#page-cont .t-trans{background:#e4eefa;color:#2c6fa8}
+#page-cont .ct-det td{padding:0!important;border-bottom:2px solid #e6eaee!important;background:#f7fbf9}
+#page-cont .ct-sub{width:100%;border-collapse:collapse;font-size:12px}
+#page-cont .ct-sub th{font-size:9px;padding:7px 9px;background:#eef4f1}
+#page-cont .ct-sub td{padding:7px 9px;border-bottom:1px solid #e6eaee}
+#page-cont .ct-prog{padding:12px;border-top:1px dashed #cfd8d2;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px}
+#page-cont .ct-prog input{padding:7px;border:1px solid #cfd8d2;border-radius:7px;font-size:13px}
+#page-cont .ct-prog input[type=number]{width:70px}
+#page-cont .ct-sku{display:flex;gap:8px;flex-wrap:wrap;width:100%;margin-top:8px}
+#page-cont .ct-sku label{display:flex;align-items:center;gap:5px;font-size:12px;background:#fff;border:1px solid #cfd8d2;border-radius:6px;padding:4px 8px;cursor:pointer}
+#page-cont .ct-sku label:hover{border-color:#0f6b3f}
+#page-cont .ct-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+#page-cont .ct-cal div{aspect-ratio:1;border-radius:7px;background:#f4f6f8;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:#6b7684}
+#page-cont .ct-cal .h{background:transparent;font-weight:700;font-size:11px;color:#8b95a1;aspect-ratio:auto}
+#page-cont .ct-cal .has{background:#e3f4ea;color:#0f6b3f;font-weight:700;cursor:pointer}
+#page-cont .ct-cal .today{outline:2px solid #0f6b3f}
+#page-cont .ct-cal .n{font-size:10px;opacity:.8}
+#page-cont .ct-drop{border:2px dashed #b9c3cd;border-radius:12px;padding:32px;text-align:center;color:#6b7684;cursor:pointer}
+#page-cont .ct-drop:hover{border-color:#0f6b3f;background:#f7fbf9}
+#page-cont .ct-hide{display:none}
+#page-cont .ct-note{font-size:12px;color:#8b95a1;margin-top:10px;line-height:1.5}
+</style>
+<!-- ===== FIN BLOQUE 2 ===== -->
 </body>
 </html>
