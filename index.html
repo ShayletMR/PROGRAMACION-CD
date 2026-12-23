@@ -3,684 +3,172 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Citas CD</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<title>Citas CD · Piloto</title>
 <style>
-body{font-family:system-ui,sans-serif;margin:0;background:#f4f7fb;color:#0f172a}
-.wrap{max-width:420px;margin:80px auto;background:#fff;padding:28px;border-radius:14px;box-shadow:0 10px 30px rgba(15,23,42,.08)}
-h1{font-size:20px;margin:0 0 4px}p.sub{color:#64748b;font-size:13px;margin:0 0 20px}
-input{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:9px;margin-bottom:12px;font-size:14px;box-sizing:border-box}
-button{width:100%;padding:12px;border:0;border-radius:9px;background:#2563eb;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
-button:disabled{opacity:.6}.msg{font-size:13px;margin-top:12px;color:#dc2626}
-#app{display:flex;height:100dvh;overflow:hidden;background:#f4f7fb}#app[hidden]{display:none!important}
-#sidebar{width:220px;flex:0 0 220px;background:#fff;border-right:1px solid #e2e8f0;display:flex;flex-direction:column;padding:16px 12px}
-.brand{font-weight:800;font-size:15px;padding:6px 10px 18px;letter-spacing:-.3px}.brand span{color:#3f7d5c}
-.nav-btn{display:flex;align-items:center;gap:10px;width:100%;height:52px;padding:0 14px;margin-bottom:6px;border:0;border-radius:10px;background:transparent;font-size:15px;font-weight:600;color:#475569;text-align:left;cursor:pointer}
-.nav-btn:hover{background:#f8fafc}.nav-btn.active{background:#e3efe8;color:#2f5f47}
-.side-foot{margin-top:auto;border-top:1px solid #e2e8f0;padding-top:12px}
-.side-foot .mail{display:block;font-size:13px;font-weight:600;margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#logout{width:100%;height:42px;border:1.5px solid #e2e8f0;border-radius:10px;background:#fff;font-weight:600;color:#475569;cursor:pointer}
-#main{flex:1;overflow-y:auto;padding:22px 26px}.page{display:none}.page.active{display:block}
-.page h2{margin:0 0 4px;font-size:22px;letter-spacing:-.4px}.page .hint{margin:0 0 20px;color:#64748b;font-size:14px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
-.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px;box-shadow:0 1px 2px rgba(15,23,42,.06),0 4px 12px rgba(15,23,42,.05)}
-.card .num{font-size:30px;font-weight:800;letter-spacing:-1px;line-height:1}.card .lbl{font-size:13px;color:#64748b;margin-top:6px}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-.btn{width:auto;height:44px;padding:0 18px;border:0;border-radius:10px;background:#3f7d5c;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
-.btn.ghost{background:#fff;color:#475569;border:1.5px solid #e2e8f0}
-.tablewrap{background:#fff;border:1px solid #e2e8f0;border-radius:14px;overflow:auto;max-height:60vh}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th{position:sticky;top:0;background:#f8fafc;text-align:left;padding:11px 12px;font-weight:700;border-bottom:1px solid #e2e8f0;white-space:nowrap}
-td{padding:10px 12px;border-bottom:1px solid #f1f5f9;white-space:nowrap}
-.empty{padding:40px;text-align:center;color:#64748b;font-size:14px}
-.ct-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px;box-shadow:0 1px 2px rgba(15,23,42,.06),0 4px 12px rgba(15,23,42,.05)}
-.ct-big{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.ct-num{font-size:44px;font-weight:800;letter-spacing:-2px;line-height:.95}
-.ct-num small{display:block;font-size:12px;font-weight:600;color:#64748b;letter-spacing:0;line-height:1.35;margin-top:8px}
-.ct-side{text-align:right}.ct-side b{display:block;font-size:26px;font-weight:800;letter-spacing:-1px}.ct-side span{font-size:12px;color:#64748b;font-weight:600}
-.ct-break{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px;margin-top:18px;border-top:1px solid #eef2f6;padding-top:16px}
-.ct-grp h4{margin:0 0 10px;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:#64748b;display:flex;justify-content:space-between}
-.ct-tot{color:#0f172a}.ct-scroll{max-height:150px;overflow:auto}
-.ct-row{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px;gap:8px}
-.ct-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ct-bar{height:5px;background:#eef2f6;border-radius:3px;overflow:hidden;margin-bottom:9px}
-.ct-bar i{display:block;height:100%;background:#3f7d5c;border-radius:3px}
-.ct-alerta{display:none}
-.ct-alerta.on{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fef3c7;border:1px solid #fcd34d;color:#92400e;border-radius:12px;padding:12px 16px;font-size:13px;margin-bottom:14px}
-.ct-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0;align-items:center}
-.ct-toolbar input{padding:0 12px;height:44px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;min-width:240px;box-sizing:border-box;margin:0;width:auto}
-#ctTabla{min-width:900px}
-.ct-ref{background:none;border:0;padding:0;width:auto;font:inherit;font-weight:700;color:#2563eb;cursor:pointer}
-.ct-tag{display:inline-block;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:700}
-.t-listo{background:#dcfce7;color:#166534}.t-pend{background:#fef3c7;color:#92400e}.t-ok{background:#dbeafe;color:#1e40af}.t-norm{background:#f1f5f9;color:#475569}.t-urg{background:#ffedd5;color:#9a3412}.t-venc{background:#fee2e2;color:#991b1b}
-.ct-panel{margin-bottom:16px}.ct-ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-.ct-x{width:32px;height:32px;padding:0;border:0;border-radius:8px;background:#f1f5f9;color:#475569;font-size:15px;cursor:pointer;flex:0 0 32px}
-.ct-meta{font-size:13px;color:#64748b;margin-bottom:12px}
-.ct-sub{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:14px}
-.ct-sub th{background:#f8fafc;padding:8px 10px;text-align:left;border-bottom:1px solid #e2e8f0;position:static}
-.ct-sub td{padding:7px 10px;border-bottom:1px solid #f1f5f9}
-.ct-prog{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.ct-prog input[type=date],.ct-prog input[type=number]{height:42px;padding:0 10px;border:1px solid #cbd5e1;border-radius:9px;font-size:14px;box-sizing:border-box;margin:0;width:auto}
-.ct-prog input[type=number]{width:90px}.ct-prog .btn{height:42px}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.cal-h{text-align:center;font-size:11px;font-weight:800;color:#94a3b8;padding:6px 0}
-.cal-d{position:relative;min-height:52px;border-radius:9px;background:#f8fafc;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#475569;cursor:pointer}
-.cal-d.has{background:#e3efe8;color:#2f5f47}.cal-d.today{outline:2px solid #3f7d5c}
-.cal-d .n{position:absolute;top:4px;right:5px;background:#3f7d5c;color:#fff;font-size:10px;font-weight:800;border-radius:9px;padding:1px 5px}
-.ag-item{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-bottom:1px solid #f1f5f9;font-size:13px}
-.ag-item span{color:#64748b;font-size:12.5px}
+:root{
+  --bg:#f2f5fa; --card:#fff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+  --blue:#1d4ed8; --blue2:#2563eb; --blue3:#eff4ff;
+  --green:#059669; --green3:#ecfdf5; --amber:#d97706; --amber3:#fffbeb;
+  --red:#dc2626; --red3:#fef2f2; --side:#0b1220; --side2:#131c2e;
+  --r:14px; --sh:0 1px 2px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;-webkit-font-smoothing:antialiased}
+.app{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+.side{background:var(--side);color:#cbd5e1;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:20px 18px 18px}
+.mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#2563eb,#059669);display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
+.brand b{color:#fff;font-size:15px;letter-spacing:.2px;display:block;line-height:1.1}
+.brand span{font-size:11px;color:#7c8aa5}
+.nav{padding:6px 10px;display:flex;flex-direction:column;gap:2px;overflow:auto}
+.nav button{all:unset;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;cursor:pointer;font-size:13.5px;color:#a9b6cc;transition:.15s}
+.nav button:hover{background:var(--side2);color:#e2e8f0}
+.nav button.on{background:linear-gradient(90deg,rgba(37,99,235,.28),rgba(37,99,235,.06));color:#fff;font-weight:600;box-shadow:inset 2px 0 0 #3b82f6}
+.nav .dot{width:7px;height:7px;border-radius:50%;background:#3b82f6;opacity:.85}
+.nav .sec{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:#5b6a84;padding:14px 12px 6px}
+.sidefoot{margin-top:auto;padding:14px;border-top:1px solid #1e293b;display:flex;align-items:center;gap:10px}
+.avatar{width:32px;height:32px;border-radius:50%;background:#1e3a8a;color:#bfdbfe;display:grid;place-items:center;font-size:12px;font-weight:700}
+.sidefoot b{color:#e2e8f0;font-size:12.5px;display:block}
+.sidefoot span{font-size:11px;color:#7c8aa5}
+.main{padding:22px 26px 40px;min-width:0}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.crumb{font-size:11.5px;color:var(--muted);margin-bottom:4px}
+h1{font-size:22px;font-weight:700;letter-spacing:-.3px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--blue3);color:var(--blue)}
+.pill.gray{background:#f1f5f9;color:#475569}
+.pill.green{background:var(--green3);color:var(--green)}
+.pill.amber{background:var(--amber3);color:var(--amber)}
+.pill.red{background:var(--red3);color:var(--red)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.kpi{padding:16px 18px}
+.kpi .lab{font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.kpi .val{font-size:27px;font-weight:800;letter-spacing:-1px;margin:6px 0 2px}
+.kpi .sub{font-size:11.5px;color:var(--muted)}
+.kpi.blue .val{color:var(--blue)}
+.kpi.green .val{color:var(--green)}
+.kpi.amber .val{color:var(--amber)}
+.kpi.red .val{color:var(--red)}
+.sec-h{display:flex;align-items:center;justify-content:space-between;margin:22px 0 10px}
+.sec-h h2{font-size:14.5px;font-weight:700}
+.sec-h .hint{font-size:11.5px;color:var(--muted)}
+table{width:100%;border-collapse:collapse}
+th{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);background:#fafbfd;white-space:nowrap;font-weight:700}
+td{padding:9px 12px;border-bottom:1px solid #eef2f7;font-size:12.5px;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#f8fafc}
+.mono{font-family:ui-monospace,'Cascadia Mono',Consolas,monospace;font-size:11.5px}
+.b{display:inline-block;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.b.ok{background:var(--green3);color:var(--green)}
+.b.bl{background:var(--blue3);color:var(--blue)}
+.b.am{background:var(--amber3);color:var(--amber)}
+.b.rd{background:var(--red3);color:var(--red)}
+.b.gy{background:#f1f5f9;color:#475569}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line)}
+input[type=text],select{font:inherit;font-size:13px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);outline:none}
+input[type=text]:focus,select:focus{border-color:#93b4f7;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.search{flex:1;min-width:200px}
+.chips{display:flex;gap:6px}
+.chips button{all:unset;cursor:pointer;font-size:12px;font-weight:600;padding:7px 12px;border-radius:999px;background:#f1f5f9;color:#475569}
+.chips button.on{background:var(--blue);color:#fff}
+.btn{all:unset;cursor:pointer;font-size:12.5px;font-weight:600;padding:9px 14px;border-radius:9px;background:var(--blue);color:#fff;text-align:center}
+.btn:hover{background:var(--blue2)}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{background:#f8fafc}
+.scroll{overflow:auto;max-height:62vh}
+.scroll table{min-width:1500px}
+.tfoot{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);flex-wrap:wrap;gap:8px}
+.tfoot b{color:var(--ink)}
+
+.inp{border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:13px;font-family:inherit;background:#fff;color:var(--ink);outline:none}
+.inp:focus{border-color:var(--blue2);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.dropzone{border:2px dashed #cbd5e1;border-radius:14px;padding:34px 20px;text-align:center;cursor:pointer;background:#f8fafc;transition:.15s}
+.dropzone:hover,.dropzone.drag{border-color:var(--blue2);background:var(--blue3)}
+.calldow{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:12px 0 6px;font-size:11px;font-weight:700;color:var(--muted);text-align:center}
+.callgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.callday{all:unset;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:600;color:var(--ink)}
+.callday:hover{border-color:var(--blue2)}
+.callday.has{background:var(--green3);border-color:#a7f3d0;color:#065f46}
+.callday.hoy{box-shadow:inset 0 0 0 2px var(--blue2)}
+.callday.sel{background:var(--blue);border-color:var(--blue);color:#fff}
+.callday i{font-style:normal;font-size:10px;font-weight:800;background:#059669;color:#fff;border-radius:999px;padding:0 6px;line-height:15px}
+.callday.sel i{background:#fff;color:var(--blue)}
+.csku{accent-color:var(--blue)}
+@media (max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:820px){
+  .app{grid-template-columns:1fr}
+  .side{position:static;height:auto}
+  .nav{flex-direction:row;flex-wrap:wrap;gap:6px;padding:8px 10px}
+  .nav .sec{display:none}
+  .nav button,.nav div[style]{padding:8px 10px !important;font-size:12.5px !important}
+  .main{padding:16px 14px 32px}
+  .g4,.g3,.g2{grid-template-columns:1fr}
+  .top{flex-direction:column;align-items:flex-start}
+  .scroll table{min-width:900px}
+}
+/* ===== v5 · diseño de tarjetas (modelo de la foto) ===== */
+.cwrap{max-width:520px;margin:0 auto}
+.cmeta{font-size:11.5px;color:var(--muted);line-height:1.5;margin-bottom:10px}
+.cmeta b{color:var(--ink)}
+.urg{background:#c0392b;color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.urg .t{font-weight:800;font-size:13px;letter-spacing:.03em;line-height:1.25}
+.urg .r{font-size:12px;opacity:.9;margin-top:4px}
+.bigcard{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:16px 18px;margin-bottom:14px}
+.bigrow{display:flex;align-items:flex-start;gap:14px}
+.bignum{font-size:52px;font-weight:800;color:var(--green);line-height:1;letter-spacing:-2px}
+.biglab{font-size:12.5px;color:var(--muted);line-height:1.35;margin-top:6px;max-width:150px}
+.bigsep{width:3px;background:var(--amber);border-radius:2px;align-self:stretch;margin:2px 4px}
+.bigfurg{font-size:26px;font-weight:800;color:var(--amber);line-height:1}
+.bigfurglab{font-size:11.5px;color:var(--muted);margin-top:2px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px;border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.duo .col{min-width:0}
+.duo .hd{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin-bottom:6px}
+.duo .hd b{color:var(--green);font-size:11.5px;letter-spacing:0}
+.duo .row{display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0}
+.duo .row b{font-weight:700}
+.bar{height:6px;border-radius:4px;background:#e8edf3;margin:2px 0 6px}
+.bar i{display:block;height:6px;border-radius:4px;background:var(--green)}
+.scrollbox{max-height:132px;overflow-y:auto;padding-right:6px}
+.scrollbox::-webkit-scrollbar{width:6px}
+.scrollbox::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
+.tabsrow{display:flex;gap:8px;margin-bottom:14px}
+.tabsrow button{all:unset;cursor:pointer;flex:1;text-align:center;padding:12px 8px;border-radius:12px;background:#eef1f6;color:#475569;font-size:13px;font-weight:700}
+.tabsrow button.on{background:var(--green);color:#fff}
+.searchrow{display:flex;gap:12px;align-items:flex-start}
+.searchrow input{flex:1;min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:13.5px}
+.searchrow .hint{font-size:11.5px;color:var(--muted);line-height:1.35;max-width:150px}
+.reflist{margin-top:12px}
+.refitem{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;background:#fff}
+.refitem .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.refitem .rf{font-family:ui-monospace,monospace;font-weight:800;font-size:13.5px}
+.refitem .sub{font-size:11.5px;color:var(--muted);margin-top:3px}
+.refitem .det{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+@media (max-width:520px){.duo{grid-template-columns:1fr;gap:14px}}
+
+.callday em.ex{position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--amber)}
+.callday.sel em.ex{background:#fff}
+.extraitem{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;margin-top:6px;flex-wrap:wrap}
+.extraitem .t{font-weight:700;font-size:12.5px}
+.extraitem .n{font-size:11.5px;color:var(--muted);margin-top:2px}
+.extraitem .sp{flex:1}
 </style>
 </head>
 <body>
-
-<div class="wrap" id="login">
-  <h1>Citas CD</h1>
-  <p class="sub">Ingresa con tu correo</p>
-  <input id="email" type="email" placeholder="correo@empresa.com">
-  <input id="pass" type="password" placeholder="Contraseña">
-  <button id="btn">Entrar</button>
-  <div class="msg" id="msg"></div>
-</div>
-
-<div id="app" hidden>
-  <aside id="sidebar">
-    <div class="brand">Citas <span>CD</span></div>
-    <button class="nav-btn active" data-page="inicio">🏠 Inicio</button>
-    <button class="nav-btn" data-page="vista">📊 Vista previa</button>
-    <button class="nav-btn" data-page="agenda">📅 Agenda</button>
-    <button class="nav-btn" data-page="cont">📦 Contenedores</button>
-    <div class="side-foot">
-      <span class="mail" id="userMail">—</span>
-      <button id="logout">Salir</button>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="mark">CD</div>
+      <div><b>Citas CD</b><span>Conecta Retail</span></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sidefoot">
+      <div class="avatar">RC</div>
+      <div><b>Recepción CD</b><span>Administrador</span></div>
     </div>
   </aside>
-  <main id="main">
-    <section class="page active" id="page-inicio">
-      <h2>Inicio</h2>
-      <p class="hint">Resumen del día</p>
-      <div class="cards">
-        <div class="card"><div class="num" id="kArchivos">0</div><div class="lbl">Archivos cargados</div></div>
-        <div class="card"><div class="num" id="kCitas">0</div><div class="lbl">Citas de la semana</div></div>
-        <div class="card"><div class="num" id="kPend">0</div><div class="lbl">Pendientes por confirmar</div></div>
-        <div class="card"><div class="num" id="kEdit">0</div><div class="lbl">Solicitudes de edición</div></div>
-      </div>
-    </section>
-
-    <section class="page" id="page-vista">
-      <h2>Vista previa</h2>
-      <p class="hint">Datos del último Excel cargado</p>
-      <div class="toolbar">
-        <button class="btn" id="btnSubir">Subir Excel</button>
-        <button class="btn ghost" id="btnBajar">Descargar Excel</button>
-        <input type="file" id="fileInput" accept=".xlsx,.xls" hidden>
-      </div>
-      <div class="tablewrap">
-        <table id="tablaVista">
-          <thead><tr><th>Sin datos</th></tr></thead>
-          <tbody><tr><td class="empty">Sube un Excel para ver los datos</td></tr></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="page" id="page-agenda">
-      <h2>Agenda</h2>
-      <p class="hint">Contenedores programados por día</p>
-      <div class="ct-card">
-        <div class="ct-toolbar" style="margin:0 0 14px">
-          <button class="btn ghost" id="agPrev" style="height:38px;padding:0 14px">←</button>
-          <b id="agMes" style="flex:1;text-align:center;font-size:15px"></b>
-          <button class="btn ghost" id="agNext" style="height:38px;padding:0 14px">→</button>
-        </div>
-        <div class="cal" id="agCal"></div>
-      </div>
-      <div class="ct-card" style="margin-top:14px" id="agLista"><div class="empty">Elige un día</div></div>
-    </section>
-
-    <section class="page" id="page-cont">
-      <h2>Contenedores</h2>
-      <p class="hint">Solo lo que está listo para retiro</p>
-      <div class="ct-alerta" id="ctAlerta"></div>
-      <div class="ct-card">
-        <div class="ct-big">
-          <div class="ct-num" id="ctPend">0<small>contenedores listos<br>sin programar</small></div>
-          <div class="ct-side"><b id="ctFurg">0</b><span>furgones</span></div>
-        </div>
-        <div class="ct-break">
-          <div class="ct-grp"><h4>Categoría <span class="ct-tot" id="ctTCat">0</span></h4><div class="ct-scroll" id="ctCat"></div></div>
-          <div class="ct-grp"><h4>Línea <span class="ct-tot" id="ctTLin">0</span></h4><div class="ct-scroll" id="ctLin"></div></div>
-          <div class="ct-grp"><h4>Prioridad <span class="ct-tot" id="ctTPri">0</span></h4><div class="ct-scroll" id="ctPri"></div></div>
-          <div class="ct-grp"><h4>Operador <span class="ct-tot" id="ctTOpe">0</span></h4><div class="ct-scroll" id="ctOpe"></div></div>
-          <div class="ct-grp"><h4>Programación</h4><div id="ctProg"></div></div>
-        </div>
-      </div>
-      <div class="ct-toolbar">
-        <input id="ctFiltro" placeholder="Filtrar referencia, operador o línea…">
-        <button class="btn ghost" id="ctExp">Exportar a Excel</button>
-      </div>
-      <div class="ct-card ct-panel" id="ctPanel" hidden></div>
-      <div class="tablewrap">
-        <table id="ctTabla">
-          <thead><tr>
-            <th>Referencia</th><th>Operador</th><th>Categoría</th><th>Línea</th>
-            <th>Límite</th><th>P</th><th>Furg.</th><th>Programado</th><th>Estado</th>
-          </tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </section>
-  </main>
+  <main class="main" id="main"></main>
 </div>
-
 <script>
-const SUPABASE_URL = "https://dsqxqkkugljonengxsrp.supabase.co";
-const SUPABASE_KEY = "sb_publishable_AB2DrdF2KXUe-b_BDrcveA_kf68VvNU";
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-document.getElementById("btn").onclick = async () => {
-  const msg = document.getElementById("msg");
-  msg.textContent = "";
-  const email = document.getElementById("email").value.trim();
-  const pass = document.getElementById("pass").value;
-  if (!email || !pass) { msg.textContent = "Completa correo y contraseña"; return; }
-  document.getElementById("btn").disabled = true;
-  const { error } = await sb.auth.signInWithPassword({ email, password: pass });
-  document.getElementById("btn").disabled = false;
-  if (error) { msg.textContent = error.message; return; }
-  entrar(email);
-};
-
-function entrar(email){
-  document.getElementById("userMail").textContent = email;
-  document.getElementById("login").style.display = "none";
-  document.getElementById("app").hidden = false;
-  localStorage.setItem("sesion_mail", email);
-  render();
-}
-
-document.getElementById("logout").onclick = async () => {
-  localStorage.removeItem("sesion_mail");
-  document.getElementById("app").hidden = true;
-  document.getElementById("login").style.display = "block";
-  document.getElementById("pass").value = "";
-  document.getElementById("msg").textContent = "";
-  await sb.auth.signOut();
-};
-
-document.querySelectorAll(".nav-btn").forEach(b => {
-  b.onclick = () => {
-    document.querySelectorAll(".nav-btn").forEach(x => x.classList.remove("active"));
-    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-    b.classList.add("active");
-    document.getElementById("page-" + b.dataset.page).classList.add("active");
-    document.getElementById("main").scrollTop = 0;
-  };
-});
-
-function norm(s){ return String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); }
-
-function campo(o, nombres){
-  var keys = Object.keys(o);
-  for (var i = 0; i < nombres.length; i++){
-    var n = norm(nombres[i]);
-    for (var j = 0; j < keys.length; j++){ if (norm(keys[j]) === n) return o[keys[j]]; }
-  }
-  for (var a = 0; a < nombres.length; a++){
-    var n2 = norm(nombres[a]);
-    for (var b = 0; b < keys.length; b++){ if (norm(keys[b]).indexOf(n2) >= 0) return o[keys[b]]; }
-  }
-  return "";
-}
-
-function num(v){
-  if (v == null || v === "") return 0;
-  if (typeof v === "number") return isFinite(v) ? v : 0;
-  var s = String(v).replace(/[^\d,.\-]/g, "");
-  if (s.indexOf(",") >= 0 && s.indexOf(".") >= 0) s = s.replace(/\./g, "").replace(",", ".");
-  else if (s.indexOf(",") >= 0) s = s.replace(",", ".");
-  var n = parseFloat(s);
-  return isFinite(n) ? n : 0;
-}
-
-function fechaISO(v){
-  if (v == null || v === "") return "";
-  if (v instanceof Date && !isNaN(v)) return v.toISOString().slice(0,10);
-  if (typeof v === "number"){ var d = new Date(Date.UTC(1899,11,30) + v*86400000); return isNaN(d) ? "" : d.toISOString().slice(0,10); }
-  var s = String(v).trim();
-  var m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
-  if (m){ var y = m[3].length === 2 ? "20"+m[3] : m[3]; return y+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[1]).slice(-2); }
-  var d2 = new Date(s);
-  return isNaN(d2) ? "" : d2.toISOString().slice(0,10);
-}
-
-function hoyISO(){ var d = new Date(); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
-
-function diasHasta(iso){
-  if (!iso) return null;
-  var a = new Date(iso+"T00:00:00"), b = new Date(hoyISO()+"T00:00:00");
-  return Math.round((a-b)/86400000);
-}
-
-function esc(v){ return String(v == null ? "" : v).replace(/[&<>"]/g, function(m){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]; }); }
-
-var estado = { filas: [], cont: [], archivo: "", agMes: new Date() };
-
-function render(){
-  document.getElementById("kArchivos").textContent = estado.archivo ? 1 : 0;
-  document.getElementById("kCitas").textContent = estado.cont.filter(function(c){ return c.programado; }).length;
-  document.getElementById("kPend").textContent = estado.cont.filter(function(c){ return !c.programado; }).length;
-  document.getElementById("kEdit").textContent = 0;
-  pintarVista();
-  pintarCont();
-  pintarAgenda();
-}
-
-function mapear(o){
-  return {
-    ref: String(campo(o, ["referencia","contenedor","contenedor no","n contenedor"]) || "").trim(),
-    operador: String(campo(o, ["operador","naviera","cliente"]) || "").trim(),
-    categoria: String(campo(o, ["categoria","tipo"]) || "").trim(),
-    linea: String(campo(o, ["linea","linea naviera","servicio"]) || "").trim(),
-    limite: fechaISO(campo(o, ["limite","fecha limite","vencimiento","free time"])),
-    prioridad: String(campo(o, ["prioridad","p"]) || "").trim(),
-    furgones: num(campo(o, ["furgones","furgon","cantidad"])),
-    programado: fechaISO(campo(o, ["programado","fecha programada","cita","agenda"])),
-    estado: String(campo(o, ["estado","situacion"]) || "").trim()
-  };
-}
-
-document.getElementById("btnSubir").onclick = function(){ document.getElementById("fileInput").click(); };
-
-document.getElementById("fileInput").onchange = function(e){
-  var f = e.target.files[0]; if (!f) return;
-  var r = new FileReader();
-  r.onload = function(ev){
-    try {
-      var wb = XLSX.read(new Uint8Array(ev.target.result), { type: "array", cellDates: true });
-      var hoja = wb.Sheets[wb.SheetNames[0]];
-      var filas = XLSX.utils.sheet_to_json(hoja, { defval: "", raw: false });
-      estado.filas = filas;
-      estado.archivo = f.name;
-      estado.cont = filas.map(mapear).filter(function(c){ return c.ref; });
-      render();
-    } catch (err) { alert("No se pudo leer el Excel: " + err.message); }
-  };
-  r.readAsArrayBuffer(f);
-  e.target.value = "";
-};
-
-function pintarVista(){
-  var t = document.getElementById("tablaVista");
-  if (!estado.filas.length){
-    t.querySelector("thead").innerHTML = "<tr><th>Sin datos</th></tr>";
-    t.querySelector("tbody").innerHTML = '<tr><td class="empty">Sube un Excel para ver los datos</td></tr>';
-    return;
-  }
-  var cols = Object.keys(estado.filas[0]).slice(0, 14);
-  t.querySelector("thead").innerHTML = "<tr>" + cols.map(function(c){ return "<th>"+esc(c)+"</th>"; }).join("") + "</tr>";
-  t.querySelector("tbody").innerHTML = estado.filas.slice(0, 300).map(function(f){
-    return "<tr>" + cols.map(function(c){ return "<td>"+esc(f[c])+"</td>"; }).join("") + "</tr>";
-  }).join("");
-}
-
-document.getElementById("btnBajar").onclick = function(){
-  if (!estado.filas.length){ alert("Primero sube un Excel"); return; }
-  var wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(estado.filas), "Datos");
-  if (estado.cont.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(estado.cont), "Contenedores");
-  XLSX.writeFile(wb, "Citas CD - " + hoyISO() + ".xlsx");
-};
-
-function grupo(id, tid, arr, fn){
-  var m = {};
-  arr.forEach(function(c){ var k = fn(c); m[k] = (m[k]||0)+1; });
-  var keys = Object.keys(m).sort(function(a,b){ return m[b]-m[a]; });
-  var max = keys.length ? m[keys[0]] : 1;
-  document.getElementById(tid).textContent = arr.length;
-  document.getElementById(id).innerHTML = keys.length
-    ? keys.map(function(k){ return '<div class="ct-row"><span>'+esc(k)+'</span><b>'+m[k]+'</b></div><div class="ct-bar"><i style="width:'+Math.round(m[k]/max*100)+'%"></i></div>'; }).join("")
-    : '<div class="ct-row"><span>Sin datos</span></div>';
-}
-
-function pintarCont(){
-  var listos = estado.cont.filter(function(c){ return c.ref && !c.programado; });
-  document.getElementById("ctPend").innerHTML = listos.length + "<small>contenedores listos<br>sin programar</small>";
-  document.getElementById("ctFurg").textContent = listos.reduce(function(a,c){ return a + (c.furgones||0); }, 0);
-
-  grupo("ctCat", "ctTCat", listos, function(c){ return c.categoria || "Sin categoría"; });
-  grupo("ctLin", "ctTLin", listos, function(c){ return c.linea || "Sin línea"; });
-  grupo("ctPri", "ctTPri", listos, function(c){ return c.prioridad || "—"; });
-  grupo("ctOpe", "ctTOpe", listos, function(c){ return c.operador || "Sin operador"; });
-
-  var prog = estado.cont.filter(function(c){ return c.programado; }).length;
-  document.getElementById("ctProg").innerHTML =
-    '<div class="ct-row"><span>Programados</span><b>'+prog+'</b></div>' +
-    '<div class="ct-row"><span>Sin programar</span><b>'+listos.length+'</b></div>';
-
-  var venc = estado.cont.filter(function(c){ var d = diasHasta(c.limite); return d !== null && d <= 3; });
-  var al = document.getElementById("ctAlerta");
-  if (venc.length){
-    al.className = "ct-alerta on";
-    al.innerHTML = "<span><b>"+venc.length+"</b> contenedor(es) vencen en 3 días o menos</span><span>Revisar prioridad</span>";
-  } else { al.className = "ct-alerta"; }
-
-  pintarTablaCont();
-}
-
-function pintarTablaCont(){
-  var q = norm(document.getElementById("ctFiltro").value);
-  var rows = estado.cont.filter(function(c){ return !q || norm(c.ref+" "+c.operador+" "+c.linea+" "+c.categoria).indexOf(q) >= 0; });
-  var tb = document.querySelector("#ctTabla tbody");
-  if (!rows.length){ tb.innerHTML = '<tr><td colspan="9" class="empty">Sin contenedores cargados</td></tr>'; return; }
-  tb.innerHTML = rows.map(function(c){
-    var d = diasHasta(c.limite);
-    var tag = d === null ? '<span class="ct-tag t-norm">—</span>'
-      : d < 0 ? '<span class="ct-tag t-venc">Vencido</span>'
-      : d <= 3 ? '<span class="ct-tag t-urg">'+d+'d</span>'
-      : '<span class="ct-tag t-ok">'+d+'d</span>';
-    return "<tr>" +
-      '<td><button class="ct-ref" data-i="'+estado.cont.indexOf(c)+'">'+esc(c.ref)+'</button></td>' +
-      "<td>"+esc(c.operador)+"</td><td>"+esc(c.categoria)+"</td><td>"+esc(c.linea)+"</td>" +
-      "<td>"+esc(c.limite)+"</td><td>"+esc(c.prioridad)+"</td><td>"+esc(c.furgones)+"</td>" +
-      "<td>"+(c.programado ? '<span class="ct-tag t-listo">'+esc(c.programado)+'</span>' : '<span class="ct-tag t-pend">Sin cita</span>')+"</td>" +
-      "<td>"+tag+"</td></tr>";
-  }).join("");
-  tb.querySelectorAll(".ct-ref").forEach(function(b){ b.onclick = function(){ abrirPanel(+b.dataset.i); }; });
-}
-
-function abrirPanel(i){
-  var c = estado.cont[i]; if (!c) return;
-  var p = document.getElementById("ctPanel");
-  p.hidden = false;
-  p.innerHTML =
-    '<div class="ct-ph"><b style="font-size:16px">'+esc(c.ref)+'</b><button class="ct-x" id="ctCerrar">✕</button></div>' +
-    '<div class="ct-meta">'+esc(c.operador||"—")+' · '+esc(c.linea||"—")+' · '+esc(c.categoria||"—")+'</div>' +
-    '<table class="ct-sub"><tr><th>Límite</th><th>Prioridad</th><th>Furgones</th><th>Estado</th></tr>' +
-    '<tr><td>'+esc(c.limite||"—")+'</td><td>'+esc(c.prioridad||"—")+'</td><td>'+esc(c.furgones)+'</td><td>'+esc(c.estado||"—")+'</td></tr></table>' +
-    '<div class="ct-prog">' +
-      '<input type="date" id="ctFecha" value="'+(c.programado||hoyISO())+'">' +
-      '<input type="number" id="ctFurg2" min="1" value="'+(c.furgones||1)+'">' +
-      '<button class="btn" id="ctGuardar">Programar</button>' +
-      (c.programado ? '<button class="btn ghost" id="ctQuitar">Quitar cita</button>' : "") +
-    '</div>';
-  document.getElementById("ctCerrar").onclick = function(){ p.hidden = true; };
-  document.getElementById("ctGuardar").onclick = function(){
-    c.programado = document.getElementById("ctFecha").value;
-    c.furgones = num(document.getElementById("ctFurg2").value);
-    p.hidden = true; render();
-  };
-  var q = document.getElementById("ctQuitar");
-  if (q) q.onclick = function(){ c.programado = ""; p.hidden = true; render(); };
-  p.scrollIntoView({ behavior: "smooth", block: "nearest" });
-}
-
-document.getElementById("ctFiltro").oninput = pintarTablaCont;
-
-document.getElementById("ctExp").onclick = function(){
-  if (!estado.cont.length){ alert("Primero sube un Excel"); return; }
-  var wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(estado.cont), "Contenedores");
-  XLSX.writeFile(wb, "Contenedores " + hoyISO() + ".xlsx");
-};
-
-function pintarAgenda(){
-  var base = estado.agMes;
-  var y = base.getFullYear(), m = base.getMonth();
-  var meses = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
-  document.getElementById("agMes").textContent = meses[m] + " " + y;
-
-  var porDia = {};
-  estado.cont.forEach(function(c){ if (c.programado) porDia[c.programado] = (porDia[c.programado]||0)+1; });
-
-  var primero = new Date(y, m, 1);
-  var inicio = (primero.getDay() + 6) % 7;
-  var dias = new Date(y, m+1, 0).getDate();
-  var html = ["L","M","M","J","V","S","D"].map(function(d){ return '<div class="cal-h">'+d+'</div>'; }).join("");
-  for (var i = 0; i < inicio; i++) html += "<div></div>";
-  for (var d = 1; d <= dias; d++){
-    var iso = y+"-"+("0"+(m+1)).slice(-2)+"-"+("0"+d).slice(-2);
-    var n = porDia[iso] || 0;
-    html += '<div class="cal-d'+(n?" has":"")+(iso===hoyISO()?" today":"")+'" data-dia="'+iso+'">'+d+(n?'<span class="n">'+n+'</span>':"")+'</div>';
-  }
-  var cal = document.getElementById("agCal");
-  cal.innerHTML = html;
-  cal.querySelectorAll(".cal-d").forEach(function(el){ el.onclick = function(){ verDia(el.dataset.dia); }; });
-}
-
-function verDia(iso){
-  var items = estado.cont.filter(function(c){ return c.programado === iso; });
-  document.getElementById("agLista").innerHTML = items.length
-    ? "<b style='font-size:14px'>"+iso+"</b>" + items.map(function(c){
-        return '<div class="ag-item"><b>'+esc(c.ref)+'</b><span>'+esc(c.operador||"—")+' · '+esc(c.furgones)+' furgón(es)</span></div>';
-      }).join("")
-    : '<div class="empty">Sin contenedores el '+iso+'</div>';
-}
-
-document.getElementById("agPrev").onclick = function(){ estado.agMes.setMonth(estado.agMes.getMonth()-1); pintarAgenda(); };
-document.getElementById("agNext").onclick = function(){ estado.agMes.setMonth(estado.agMes.getMonth()+1); pintarAgenda(); };
-
-(function init(){
-  var mail = localStorage.getItem("sesion_mail");
-  if (mail) entrar(mail);
-  else render();
-})();
-</script>
-  <!-- ===== CONTENEDORES CTN · pegar antes de </body> ===== -->
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<style>
-#ctnFab{position:fixed;right:16px;bottom:16px;z-index:9998;background:#0b5cad;color:#fff;border:0;border-radius:14px;padding:14px 18px;font:600 15px system-ui;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
-#ctnWrap{position:fixed;inset:0;z-index:9999;background:#f4f6f9;display:none;flex-direction:column;font:14px system-ui;color:#1b2430}
-#ctnWrap.on{display:flex}
-#ctnHead{background:#0b5cad;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
-#ctnHead h2{margin:0;font-size:17px;flex:1}
-#ctnHead button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;padding:9px 14px;font:600 14px system-ui;cursor:pointer}
-#ctnTabs{display:flex;gap:6px;padding:10px 16px;background:#fff;border-bottom:1px solid #dde3ea}
-#ctnTabs button{border:1px solid #c9d3de;background:#fff;border-radius:10px;padding:9px 14px;font:600 14px system-ui;cursor:pointer}
-#ctnTabs button.on{background:#0b5cad;color:#fff;border-color:#0b5cad}
-#ctnBody{flex:1;overflow:auto;padding:14px 16px 90px}
-.ctnGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
-.ctnRef{background:#fff;border:1px solid #dde3ea;border-radius:14px;padding:12px;margin-bottom:12px}
-.ctnRef h3{margin:0 0 4px;font-size:16px}
-.ctnRef .meta{color:#5b6b7c;font-size:12.5px;margin-bottom:8px}
-.ctnChips{display:flex;flex-wrap:wrap;gap:8px}
-.ctnChip{border:1px solid #c9d3de;border-radius:10px;padding:8px 12px;font:700 14px system-ui;cursor:pointer;background:#fff;min-width:56px;text-align:center}
-.ctnChip.on{background:#1e8e3e;color:#fff;border-color:#1e8e3e}
-.ctnAereo{background:#c0392b;color:#fff;border-radius:8px;padding:2px 8px;font-size:11.5px;font-weight:700}
-.ctnTot{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.ctnTot div{background:#fff;border:1px solid #dde3ea;border-radius:12px;padding:10px 14px;min-width:120px}
-.ctnTot b{display:block;font-size:22px;color:#0b5cad}
-.ctnTot span{font-size:12px;color:#5b6b7c}
-.ctnPanel{position:fixed;inset:0;z-index:10000;background:rgba(10,20,30,.55);display:none;align-items:flex-end}
-.ctnPanel.on{display:flex}
-.ctnPanel .box{background:#fff;width:100%;max-height:86vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
-.ctnPanel table{width:100%;border-collapse:collapse;font-size:13px}
-.ctnPanel th,.ctnPanel td{border-bottom:1px solid #e6ebf1;padding:7px 6px;text-align:left}
-.ctnPanel th{color:#5b6b7c;font-weight:600}
-.ctnBtn{border:0;border-radius:10px;padding:11px 16px;font:600 14px system-ui;cursor:pointer;background:#0b5cad;color:#fff}
-.ctnBtn.gh{background:#fff;color:#1b2430;border:1px solid #c9d3de}
-.ctnMsg{background:#fff;border:1px solid #dde3ea;border-radius:12px;padding:14px;margin-bottom:12px}
-</style>
-
-<button id="ctnFab">Contenedores CTN</button>
-<div id="ctnWrap">
-  <div id="ctnHead"><h2>Contenedores · nivel CTN</h2><button id="ctnX">Cerrar</button></div>
-  <div id="ctnTabs">
-    <button data-t="lista" class="on">Lista</button>
-    <button data-t="agenda">Agenda</button>
-    <button data-t="cargar">Cargar archivo</button>
-  </div>
-  <div id="ctnBody"></div>
-</div>
-<div class="ctnPanel" id="ctnPanel"><div class="box" id="ctnPanelBox"></div></div>
-
-<script>
-(function(){
-  var LS='ctn_prog_v1', LM='ctn_model_v1';
-  var S={refs:[],porRef:{},furgones:[],tab:'lista',q:'',prog:new Set(),rows:0};
-  try{ (JSON.parse(localStorage.getItem(LS)||'[]')||[]).forEach(function(k){S.prog.add(k);}); }catch(e){}
-  function saveProg(){ try{ localStorage.setItem(LS, JSON.stringify([].concat(Array.from(S.prog)))); }catch(e){} }
-  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
-  function n(v){ var x=Number(String(v==null?'':v).replace(/[^\d.-]/g,'')); return isFinite(x)?x:0; }
-  function esAereo(ref){ return /^\d{3}[A-Z]{2}$/.test(ref); }
-  function pick(o,trozos){
-    var keys=Object.keys(o);
-    for(var i=0;i<trozos.length;i++){
-      var t=trozos[i].toUpperCase();
-      for(var j=0;j<keys.length;j++){ if(keys[j].toUpperCase().indexOf(t)>=0) return o[keys[j]]; }
-    }
-    return '';
-  }
-  function parseExcel(buf){
-    var wb=XLSX.read(buf,{type:'array'});
-    var ws=wb.Sheets[wb.SheetNames[0]];
-    var aoa=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
-    var hi=-1;
-    for(var i=0;i<Math.min(aoa.length,20);i++){
-      var row=aoa[i].map(function(c){return String(c).toUpperCase();});
-      var hasRef=row.some(function(c){return c.indexOf('REF')>=0;});
-      var hasCtn=row.some(function(c){return c.indexOf('CTN')>=0;});
-      if(hasRef&&hasCtn){ hi=i; break; }
-    }
-    if(hi<0) throw new Error('No encontré la fila de encabezados (REF / CTN).');
-    var head=aoa[hi].map(function(c){return String(c).trim();});
-    var rows=[];
-    for(var r=hi+1;r<aoa.length;r++){
-      var o={};
-      for(var j=0;j<head.length;j++){ if(head[j]) o[head[j]]=aoa[r][j]; }
-      if(String(pick(o,['REF'])).trim()) rows.push(o);
-    }
-    return rows;
-  }
-  function build(rows){
-    var map=new Map();
-    rows.forEach(function(r){
-      var ref=String(pick(r,['REF'])).trim().toUpperCase();
-      if(!ref) return;
-      if(!map.has(ref)) map.set(ref,{ref:ref,categoria:pick(r,['CATEGORIA']),proveedor:pick(r,['PROVEEDOR']),operador:pick(r,['OPERADOR']),limite:pick(r,['LIMITE']),estado:pick(r,['ESTADO']),prioridad:n(pick(r,['PRIORIDAD']))||2,aereo:esAereo(ref),ctn:0,furgones:0,unidades:0,valor:0,skus:[]});
-      var g=map.get(ref);
-      var c=n(pick(r,['CTN'])), f=n(pick(r,['FURGON'])), u=n(pick(r,['UNIDADES'])), v=n(pick(r,['S/.']));
-      g.skus.push({sku:String(pick(r,['SKU'])).)
-              g.skus.push({sku:String(pick(r,['SKU'])).trim(),linea:pick(r,['LINEA']),marca:pick(r,['MARCA']),unidades:u,ctn:c,furgones:f,valor:v});
-      g.ctn+=c; g.furgones+=f; g.unidades+=u; g.valor+=v;
-    });
-    var refs=Array.from(map.values()).sort(function(a,b){return a.prioridad-b.prioridad||a.ref.localeCompare(b.ref);});
-    S.refs=refs; S.porRef={};
-    refs.forEach(function(g){S.porRef[g.ref]=g;});
-    S.furgones=refs.filter(function(g){return g.furgones>0;});
-    S.rows=rows.length;
-    Array.from(S.prog).forEach(function(k){
-      var p=k.split('|'), g=S.porRef[p[0]];
-      if(!g||n(p[1])>g.ctn) S.prog.delete(k);
-    });
-    saveProg(); persistModel();
-  }
-  function persistModel(){ try{ localStorage.setItem(LM, JSON.stringify({refs:S.refs,rows:S.rows})); }catch(e){} }
-  function loadModel(){
-    try{
-      var m=JSON.parse(localStorage.getItem(LM)||'null');
-      if(m&&m.refs&&m.refs.length){
-        S.refs=m.refs; S.porRef={};
-        S.refs.forEach(function(g){S.porRef[g.ref]=g;});
-        S.furgones=S.refs.filter(function(g){return g.furgones>0;});
-        S.rows=m.rows||0; return true;
-      }
-    }catch(e){}
-    return false;
-  }
-  function totalCTN(){ return S.refs.reduce(function(s,g){return s+g.ctn;},0); }
-  function progCount(){ return Array.from(S.prog).filter(function(k){var p=k.split('|'),g=S.porRef[p[0]];return g&&n(p[1])<=g.ctn;}).length; }
-  function vLista(){
-    var q=S.q.trim().toUpperCase();
-    var refs=S.refs.filter(function(g){
-      if(!q) return true;
-      if(g.ref.indexOf(q)>=0) return true;
-      return g.skus.some(function(s){return String(s.sku).toUpperCase().indexOf(q)>=0;});
-    });
-    var h='<div class="ctnTot"><div><b>'+totalCTN()+'</b><span>CTN totales</span></div><div><b>'+progCount()+'</b><span>CTN programados</span></div><div><b>'+S.furgones.length+'</b><span>refs con furgón</span></div><div><b>'+S.refs.length+'</b><span>referencias</span></div></div>';
-    h+='<div class="ctnMsg"><input id="ctnQ" placeholder="Buscar referencia o SKU…" value="'+esc(S.q)+'" style="width:100%;padding:11px;border:1px solid #c9d3de;border-radius:10px;font:15px system-ui"></div>';
-    refs.forEach(function(g){
-      if(!g.ctn) return;
-      var chips=[];
-      for(var i=1;i<=g.ctn;i++){
-        var on=S.prog.has(g.ref+'|'+i);
-        chips.push('<div class="ctnChip'+(on?' on':'')+'" data-k="'+esc(g.ref+'|'+i)+'">'+i+'</div>');
-      }
-      h+='<div class="ctnRef"><h3>'+esc(g.ref)+(g.aereo?' <span class="ctnAereo">AÉREO · VALIDAR ÁREA</span>':'')+' <small style="font-weight:400;color:#5b6b7c">· '+g.ctn+' CTN · '+g.unidades.toLocaleString('es-PE')+' und</small></h3>'
-        +'<div class="meta">'+esc(g.categoria)+' · '+esc(g.operador)+' · límite '+esc(g.limite)+' · prioridad '+g.prioridad+' · <a href="#" data-sku="'+esc(g.ref)+'">ver '+g.skus.length+' SKU</a></div>'
-        +'<div class="ctnChips">'+chips.join('')+'</div></div>';
-    });
-    if(S.furgones.length){
-      h+='<h3 style="margin:18px 0 8px">Furgones (carga suelta, no son CTN)</h3><div class="ctnRef">';
-      S.furgones.forEach(function(g){
-        h+='<div style="padding:6px 0;border-bottom:1px solid #eef2f6">'+esc(g.ref)+' · <b>'+g.furgones+'</b> furgón(es) · '+esc(g.operador)+' · límite '+esc(g.limite)+'</div>';
-      });
-      h+='</div>';
-    }
-    return h;
-  }
-  function vAgenda(){
-    var byRef={};
-    Array.from(S.prog).forEach(function(k){
-      var p=k.split('|'), g=S.porRef[p[0]];
-      if(!g||n(p[1])>g.ctn) return;
-      (byRef[p[0]]=byRef[p[0]]||[]).push(n(p[1]));
-    });
-    var keys=Object.keys(byRef);
-    if(!keys.length) return '<div class="ctnMsg">Aún no has programado ningún CTN. Ve a <b>Lista</b> y toca los números de contenedor que van.</div>';
-    var h='<div class="ctnTot"><div><b>'+progCount()+'</b><span>CTN programados</span></div><div><b>'+keys.length+'</b><span>referencias</span></div></div>';
-    keys.forEach(function(ref){
-      var g=S.porRef[ref], nums=byRef[ref].sort(function(a,b){return a-b;});
-      h+='<div class="ctnRef"><h3>'+esc(ref)+' <small style="font-weight:400;color:#5b6b7c">· '+nums.length+' de '+g.ctn+' CTN</small></h3><div class="meta">'+esc(g.operador)+' · límite '+esc(g.limite)+'</div><div class="ctnChips">'+nums.map(function(i){return '<div class="ctnChip on" data-k="'+esc(ref+'|'+i)+'">'+i+'</div>';}).join('')+'</div></div>';
-    });
-    return h;
-  }
-  function vCargar(){
-    return '<div class="ctnMsg"><b>Cargar Excel de prioridades</b><br><small>Sube el .xlsx (hoja con REF., CTN, N° FURGONES, SKU…). Se reemplaza la lista y se conserva lo que ya marcaste.</small><br><br><input type="file" id="ctnFile" accept=".xlsx,.xls"></div>';
-  }
-  function render(){
-    document.getElementById('ctnBody').innerHTML = S.tab==='lista'?vLista():S.tab==='agenda'?vAgenda():vCargar();
-    Array.prototype.forEach.call(document.querySelectorAll('#ctnTabs button'),function(b){ b.classList.toggle('on', b.getAttribute('data-t')===S.tab); });
-    var q=document.getElementById('ctnQ');
-    if(q) q.oninput=function(e){ S.q=e.target.value; var p=e.target.selectionStart; render(); var q2=document.getElementById('ctnQ'); if(q2){ q2.focus(); q2.setSelectionRange(p,p); } };
-    var f=document.getElementById('ctnFile');
-    if(f) f.onchange=function(e){
-      var file=e.target.files[0]; if(!file) return;
-      var fr=new FileReader();
-      fr.onload=function(){ try{ build(parseExcel(fr.result)); S.tab='lista'; render(); }catch(err){ alert('No se pudo leer: '+err.message); } };
-      fr.readAsArrayBuffer(file);
-    };
-  }
-  function openSku(ref){
-    var g=S.porRef[ref]; if(!g) return;
-    var rows=g.skus.map(function(s){
-      return '<tr><td>'+esc(s.sku)+'</td><td>'+esc(s.marca)+'</td><td>'+esc(s.linea)+'</td><td style="text-align:right">'+s.unidades.toLocaleString('es-PE')+'</td><td style="text-align:right">'+s.ctn+'</td><td style="text-align:right">'+s.furgones+'</td></tr>';
-    }).join('');
-    document.getElementById('ctnPanelBox').innerHTML='<h3 style="margin:0 0 4px">'+esc(ref)+'</h3><div style="color:#5b6b7c;font-size:12.5px;margin-bottom:10px">'+esc(g.proveedor)+' · '+g.skus.length+' SKU · '+g.unidades.toLocaleString('es-PE')+' und · S/. '+g.valor.toLocaleString('es-PE',{minimumFractionDigits:2})+'</div><table><tr><th>SKU</th><th>Marca</th><th>Línea</th><th style="text-align:right">Und</th><th style="text-align:right">CTN</th><th style="text-align:right">Furg.</th></tr>'+rows+'</table><div style="margin-top:12px;text-align:right"><button class="ctnBtn gh" id="ctnCloseP">Cerrar</button></div>';
-    document.getElementById('ctnPanel').classList.add('on');
-    document.getElementById('ctnCloseP').onclick=function(){ document.getElementById('ctnPanel').classList.remove('on'); };
-  }
-  document.getElementById('ctnFab').onclick=function(){ document.getElementById('ctnWrap').classList.add('on'); render(); };
-  document.getElementById('ctnX').onclick=function(){ document.getElementById('ctnWrap').classList.remove('on'); };
-  document.getElementById('ctnPanel').onclick=function(e){ if(e.target.id==='ctnPanel') e.target.classList.remove('on'); };
-  Array.prototype.forEach.call(document.querySelectorAll('#ctnTabs button'),function(b){
-    b.onclick=function(){ S.tab=b.getAttribute('data-t'); render(); };
-  });
-  document.getElementById('ctnBody').onclick=function(e){
-    var chip=e.target.closest?e.target.closest('.ctnChip'):null;
-    if(chip){
-      var k=chip.getAttribute('data-k');
-      if(S.prog.has(k)) S.prog.delete(k); else S.prog.add(k);
-      saveProg(); render(); return;
-    }
-    var a=e.target.closest?e.target.closest('a[data-sku]'):null;
-    if(a){ e.preventDefault(); openSku(a.getAttribute('data-sku')); }
-  };
-  loadModel();
-  render();
-})();
-</script>
-
-</body>
-</html>
-
-
