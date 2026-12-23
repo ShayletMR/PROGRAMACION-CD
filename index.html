@@ -1,6 +1,60 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+/* ===== VISTA PREVIA / EXCEL ===== */
+var DATOS = [];
+try { DATOS = JSON.parse(localStorage.getItem("cd_datos") || "[]"); } catch(e){ DATOS = []; }
+
+function pintarVista(){
+  var t = document.getElementById("tablaVista");
+  if(!DATOS.length){
+    t.innerHTML = '<thead><tr><th>Sin datos</th></tr></thead><tbody><tr><td class="empty">Sube un Excel para ver los datos</td></tr></tbody>';
+    return;
+  }
+  var cols = Object.keys(DATOS[0]);
+  var head = "<thead><tr>" + cols.map(function(c){ return "<th>"+c+"</th>"; }).join("") + "</tr></thead>";
+  var body = DATOS.slice(0,300).map(function(r){
+    return "<tr>" + cols.map(function(c){
+      var v = r[c];
+      return "<td>" + (v===null||v===undefined ? "" : v) + "</td>";
+    }).join("") + "</tr>";
+  }).join("");
+  t.innerHTML = head + "<tbody>" + body + "</tbody>";
+}
+
+document.getElementById("btnSubir").onclick = function(){
+  document.getElementById("fileInput").click();
+};
+
+document.getElementById("fileInput").onchange = function(e){
+  var file = e.target.files[0];
+  if(!file) return;
+  var fr = new FileReader();
+  fr.onload = function(ev){
+    var wb = XLSX.read(new Uint8Array(ev.target.result), {type:"array"});
+    var ws = wb.Sheets[wb.SheetNames[0]];
+    var filas = XLSX.utils.sheet_to_json(ws, {defval:"", raw:false});
+    DATOS = filas;
+    localStorage.setItem("cd_datos", JSON.stringify(filas));
+    pintarVista();
+    document.getElementById("kArchivos").textContent = "1";
+    alert("Listo: " + filas.length + " filas cargadas");
+  };
+  fr.readAsArrayBuffer(file);
+  e.target.value = "";
+};
+
+document.getElementById("btnBajar").onclick = function(){
+  if(!DATOS.length){ alert("Primero sube un Excel"); return; }
+  var ws = XLSX.utils.json_to_sheet(DATOS);
+  var wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Datos");
+  XLSX.writeFile(wb, "Citas CD.xlsx");
+};
+
+pintarVista();
+if(DATOS.length) document.getElementById("kArchivos").textContent = "1";
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Citas CD</title>
@@ -257,6 +311,59 @@ document.querySelectorAll(".nav-btn").forEach(b => {
 /* ===== SESIÓN GUARDADA ===== */
 const guardada = localStorage.getItem("sesion_mail");
 if (guardada) entrar(guardada);
+/* ===== VISTA PREVIA / EXCEL ===== */
+var DATOS = [];
+try { DATOS = JSON.parse(localStorage.getItem("cd_datos") || "[]"); } catch(e){ DATOS = []; }
+
+function pintarVista(){
+  var t = document.getElementById("tablaVista");
+  if(!DATOS.length){
+    t.innerHTML = '<thead><tr><th>Sin datos</th></tr></thead><tbody><tr><td class="empty">Sube un Excel para ver los datos</td></tr></tbody>';
+    return;
+  }
+  var cols = Object.keys(DATOS[0]);
+  var head = "<thead><tr>" + cols.map(function(c){ return "<th>"+c+"</th>"; }).join("") + "</tr></thead>";
+  var body = DATOS.slice(0,300).map(function(r){
+    return "<tr>" + cols.map(function(c){
+      var v = r[c];
+      return "<td>" + (v===null||v===undefined ? "" : v) + "</td>";
+    }).join("") + "</tr>";
+  }).join("");
+  t.innerHTML = head + "<tbody>" + body + "</tbody>";
+}
+
+document.getElementById("btnSubir").onclick = function(){
+  document.getElementById("fileInput").click();
+};
+
+document.getElementById("fileInput").onchange = function(e){
+  var file = e.target.files[0];
+  if(!file) return;
+  var fr = new FileReader();
+  fr.onload = function(ev){
+    var wb = XLSX.read(new Uint8Array(ev.target.result), {type:"array"});
+    var ws = wb.Sheets[wb.SheetNames[0]];
+    var filas = XLSX.utils.sheet_to_json(ws, {defval:"", raw:false});
+    DATOS = filas;
+    localStorage.setItem("cd_datos", JSON.stringify(filas));
+    pintarVista();
+    document.getElementById("kArchivos").textContent = "1";
+    alert("Listo: " + filas.length + " filas cargadas");
+  };
+  fr.readAsArrayBuffer(file);
+  e.target.value = "";
+};
+
+document.getElementById("btnBajar").onclick = function(){
+  if(!DATOS.length){ alert("Primero sube un Excel"); return; }
+  var ws = XLSX.utils.json_to_sheet(DATOS);
+  var wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Datos");
+  XLSX.writeFile(wb, "Citas CD.xlsx");
+};
+
+pintarVista();
+if(DATOS.length) document.getElementById("kArchivos").textContent = "1";
 </script>
 </body>
 </html>
